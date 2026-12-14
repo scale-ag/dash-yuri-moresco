@@ -1,6 +1,6 @@
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {createGoogleClient} from '../src/node/google-client.js';
-import {dateInTimeZone,addDays} from '../src/web/shared/dates.js';
+import {refreshStart,dateInTimeZone,addDays} from '../src/web/shared/dates.js';
 import {mergeGoogleRows,validateGoogleSnapshot} from '../src/web/shared/google-model.js';
 const config=JSON.parse(await readFile('config/google.json','utf8'));
 const output='.work/google.json';
@@ -16,7 +16,7 @@ try{
  let previous=null;try{previous=JSON.parse(await readFile(output,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
  if(previous&&previous.customer_id!==config.customer_id)throw Error('Snapshot Google de outra conta');
  const validPrevious=previous?.kind==='production'&&previous.coverage?.since===config.data_start&&previous.timezone===config.timezone&&previous.currency===config.currency;
- const today=dateInTimeZone(new Date(),config.timezone),since=validPrevious?[config.data_start,addDays(previous.coverage.until,-config.reprocess_days)].sort().at(-1):config.data_start,until=today;
+ const today=dateInTimeZone(new Date(),config.timezone),since=refreshStart(config.data_start,validPrevious?previous.coverage.until:null,today,config.reprocess_days),until=today;
  const period=`segments.date BETWEEN '${since}' AND '${until}'`;
  const mf='metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions';
  const cf='campaign.id, campaign.name, campaign.status';

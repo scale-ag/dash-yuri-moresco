@@ -212,3 +212,9 @@ const WEEKDAYS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 export function weekdayBR(s) {
   return WEEKDAYS_PT[new Date(toUtcMs(s)).getUTCDay()];
 }
+
+// Recarrega o mês civil inteiro, mantendo a janela de atribuição e cobrindo eventuais atrasos.
+export function refreshStart(dataStart, previousEnd, today, reprocessDays) {
+  if (!previousEnd) return dataStart;
+  return maxDate(dataStart, minDate(startOfMonth(today), addDays(previousEnd, -reprocessDays)));
+}

@@ -1,7 +1,7 @@
 import {followCount} from '../src/node/follows.js';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {createMetaClient} from '../src/node/meta-client.js';
-import {dateInTimeZone,addDays,isIsoDate} from '../src/web/shared/dates.js';
+import {refreshStart,dateInTimeZone,addDays,isIsoDate} from '../src/web/shared/dates.js';
 import {mergeRows} from '../src/web/shared/model.js';
 const config=JSON.parse(await readFile('config/dashboard.json','utf8'));
 const token=process.env.META_ACCESS_TOKEN;
@@ -12,7 +12,7 @@ try {
  let previous=null;try{previous=JSON.parse(await readFile('.work/snapshot.json','utf8'));}catch(e){if(e.code!=='ENOENT')throw Error('Snapshot anterior ilegível; nenhuma substituição realizada');}
  const today=dateInTimeZone(new Date(),config.timezone), until=process.env.DATA_UNTIL||today;
  const validPrevious=previous?.source==='meta-marketing-api'&&previous.kind==='production'&&previous.schema_version===2&&previous.account_id===config.account_id&&previous.coverage?.since===config.data_start&&previous.timezone===config.timezone&&Array.isArray(previous.reconciliation?.daily)&&previous.reconciliation.method==='daily-actions-v1';
- const since=validPrevious?[config.data_start,addDays(previous.coverage.until,-config.reprocess_days)].sort().at(-1):config.data_start;
+ const since=refreshStart(config.data_start,validPrevious?previous.coverage.until:null,today,config.reprocess_days);
  if(!isIsoDate(until)||until>today||since>until)throw Error('Período de coleta inválido');
  const sets=await client.getAll('act_'+config.account_id+'/adsets',{fields:'id,name,campaign_id,destination_type,optimization_goal',limit:500});
  const bySet=new Map(sets.map(s=>[s.id,s]));const fresh=[],accountDaily=[];let accountCents=0;

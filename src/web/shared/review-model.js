@@ -12,6 +12,10 @@ export function reconcileFilters(rows,state) {
 }
 export function detailedMetrics(rows,options={}) {
  const total=metrics(rows,options);
+ total.account={
+  conversations:metrics(rows,{result:'conversations'}).results,
+  follows:metrics(rows,{result:'follows',available:options.followsAvailable!==false}).results
+ };
  total.funnels={};
  for(const key of ['whatsapp','leads','seguidores']){
   const selected=rows.filter(r=>r.funnel===key),f=FUNNELS[key];

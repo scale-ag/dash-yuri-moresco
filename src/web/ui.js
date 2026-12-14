@@ -16,7 +16,7 @@ export function btn(label,fn,cls=''){return h('button',{type:'button',class:('bt
 // Fecha o seletor de período ao clicar fora (registrado uma única vez).
 // composedPath: um clique num dia redesenha o calendário; o alvo sai do DOM, mas o caminho original continua válido.
 let outsideBound=false;
-function bindOutside(){if(outsideBound)return;outsideBound=true;document.addEventListener('click',e=>{const path=e.composedPath();for(const p of document.querySelectorAll('.period-picker')){if(!path.includes(p)){const pop=p.querySelector('.period-pop');if(pop&&!pop.hidden){pop.hidden=true;p.querySelector('.period-btn')?.setAttribute('aria-expanded','false');}}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pop of document.querySelectorAll('.period-pop'))pop.hidden=true;});}
+function bindOutside(){if(outsideBound)return;outsideBound=true;document.addEventListener('click',e=>{const path=e.composedPath();for(const p of document.querySelectorAll('.period-picker')){if(!path.includes(p)){const pop=p.querySelector('.period-pop');if(pop&&!pop.hidden){pop.hidden=true;p.querySelector('.period-btn')?.setAttribute('aria-expanded','false');}}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pop of document.querySelectorAll('.period-pop')){pop.hidden=true;pop.parentElement.querySelector('.period-btn').setAttribute('aria-expanded','false');}});}
 
 // Datas ISO (AAAA-MM-DD) tratadas como texto/UTC: sem efeito do fuso do navegador.
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -50,7 +50,16 @@ export function periodPicker({preset,since,until,min,max,onPreset,onCustom}){
  }
  function draw(){calendar(calFrom,'from');calendar(calTo,'to');range.textContent=`${formatDateBR(draft.since)} – ${formatDateBR(draft.until)}`;}
  const close=()=>{pop.hidden=true;trigger.setAttribute('aria-expanded','false');};
- const trigger=h('button',{type:'button',class:'btn period-btn','aria-haspopup':'dialog','aria-expanded':'false',onClick:()=>{pop.hidden=!pop.hidden;trigger.setAttribute('aria-expanded',String(!pop.hidden));}},
+ const trigger=h('button',{type:'button',class:'btn period-btn','aria-haspopup':'dialog','aria-expanded':'false',onClick:()=>{
+   if(!pop.hidden){close();return;}
+   draft.since=clamp(since,min,max);draft.until=clamp(until,min,max);
+   view.from=ym(draft.since);view.to=ym(draft.until);draw();
+   pop.hidden=false;trigger.setAttribute('aria-expanded','true');
+   pop.style.left='0px';
+   const rect=pop.getBoundingClientRect();
+   pop.style.left=Math.min(0,window.innerWidth-rect.right-10)+'px';
+   pop.style.maxHeight=Math.max(140,window.innerHeight-rect.top-12)+'px';
+  }},
   h('span',{class:'period-ic','aria-hidden':'true'},'🗓'),h('span',{class:'period-label'},`${formatDateBR(since)} – ${formatDateBR(until)} · ${presetLabel}`),h('span',{class:'period-caret','aria-hidden':'true'},'▾'));
  const presets=h('div',{class:'pp-presets'},...PRESETS.filter(p=>p[0]!=='custom').map(([id,label])=>h('button',{type:'button',class:'pp-preset'+(id===preset?' active':''),onClick:()=>{close();onPreset(id);}},label)));
  draw();

@@ -148,3 +148,10 @@ table.dt.yuri-dt .row-uncovered td{text-align:left;font-style:italic}
  .table-chart-pair table.dt.yuri-dt tr > :first-child,table.dt.yuri-dt .dim{max-width:150px;min-width:110px;white-space:normal}
  .kw-search{max-width:none}
 }
+
+.period-pop .pp-body{overflow:auto;overscroll-behavior:contain}
+.period-pop .pp-foot{flex-shrink:0;flex-wrap:wrap}
+.period-pop .pp-actions{margin-left:auto}
+@media(max-width:900px){
+ .period-pop .pp-main,.period-pop .pp-presets{flex-shrink:0}
+}

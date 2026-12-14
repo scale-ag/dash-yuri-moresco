@@ -38,3 +38,17 @@ test('Google rejeita duplicação de campanha por dia',()=>{
  const c={customer_id:'1',timezone:'America/Sao_Paulo',currency:'BRL'},r={date:'2026-11-01',campaign_id:'1',cost_micros:0,clicks:0,impressions:1,conversions:0};
  const s={...c,kind:'production',generated_at:'2026-12-08T10:00:00Z',coverage:{since:'2026-11-01',until:'2026-12-08'},campaigns:[r,r],adgroups:[],keywords:[],locations:[],actions:[],targets:[],keyword_inventory:[]};assert.throws(()=>validateGoogleSnapshot(s,c),/duplicado/);
 });
+import {refreshStart} from '../src/web/shared/dates.js';
+test('coleta cobre o mês inteiro e preserva janela de atribuição e recuperação',()=>{
+ const start='2026-09-01';
+ assert.equal(refreshStart(start,'2026-12-31','2026-12-31',28),'2026-12-01');
+ assert.equal(refreshStart(start,'2026-12-13','2026-12-13',28),'2026-11-15');
+ assert.equal(refreshStart(start,'2026-09-01','2026-09-01',28),start);
+ assert.equal(refreshStart(start,'2026-10-31','2026-12-01',28),'2026-10-03');
+});
+test('geral inclui resultados cruzados e custos usam cada funil',()=>{
+ const m=detailedMetrics([{...w,follows:3},{...w,funnel:'seguidores',spend_cents:2000,conversations:1,follows:10}]);
+ assert.deepEqual(m.account,{conversations:6,follows:13});
+ assert.equal(m.funnels.seguidores.cost,2);
+ assert.equal(m.funnels.whatsapp.cost,20);
+});

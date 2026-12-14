@@ -11,7 +11,7 @@ function opts(view=state.view){const f=VIEWS[view]||FUNNELS[view];return {factor
 function hash(){history.replaceState(null,'','#'+new URLSearchParams(Object.entries(state).map(([k,v])=>[k,String(v)])));}
 function button(label,fn,cls=''){return btn(label,fn,cls);}
 function selectedRows(){return filterRows(rows,state);}
-function change(){Object.assign(state,reconcileFilters(rows,state));if(state.chart!=='auto'&&state.chart!=='traffic'&&!selectedRows().some(r=>r.funnel===state.chart))state.chart='auto';hash();render();}
+function change(){render();}
 function setPeriod(){const range=presetRange(state.preset,dateInTimeZone(new Date(),config.timezone),{since:state.since,until:state.until,dataStart:snapshot.coverage.since});state.since=range.since;state.until=range.until;}
 function topbar(){
  const bar=clear($('topbar'));
@@ -36,12 +36,13 @@ function filters(){
 function table(items,total,first='Data',{heatmap=false,maxHeight=''}={}){
  const pct=n=>n===null?'—':num(n)+'%';
  const showW=state.view!=='seguidores',showS=state.view!=='whatsapp';
- const headers=[first,'Gasto',...(showW?['Conversas','Custo / conversa']:[]),...(showS?['Seguidores','Custo / seguidor']:[]),'Cliques no link','CPC','Impressões','CTR','CPM',...(showW?['CR WhatsApp']:[]),...(showS?['CR seguidores']:[])];
+ const general=state.view==='geral';
+ const headers=[first,'Gasto',...(showW?['Conversas','Custo / conversa']:[]),...(showS?['Seguidores','Custo / seguidor']:[]),'Cliques no link','CPC','Impressões','CTR','CPM',...(showW?['CR WhatsApp']:[]),...(showS?['CR seguidores']:[]),...(general?['Conversas · todos os funis','Seguidores · todos os funis']:[])];
  const covered=items.filter(x=>x.covered!==false&&x.metrics);
  const key=showW?'whatsapp':'seguidores';
  const maxSpend=heatmap?Math.max(0,...covered.map(x=>x.metrics.spend||0)):0, maxConv=heatmap?Math.max(0,...covered.map(x=>x.metrics.funnels?.[key]?.results||0)):0;
  const make=(label,m,isTotal=false)=>{const w=m.funnels.whatsapp,s=m.funnels.seguidores;
- const cells=[brl(m.spend),...(showW?[num(w.results),brl(w.cost)]:[]),...(showS?[num(s.results),brl(s.cost)]:[]),num(m.clicks),brl(m.cpc),num(m.impressions),pct(m.ctr),brl(m.cpm),...(showW?[pct(w.rate)]:[]),...(showS?[pct(s.rate)]:[])];
+ const cells=[brl(m.spend),...(showW?[num(w.results),brl(w.cost)]:[]),...(showS?[num(s.results),brl(s.cost)]:[]),num(m.clicks),brl(m.cpc),num(m.impressions),pct(m.ctr),brl(m.cpm),...(showW?[pct(w.rate)]:[]),...(showS?[pct(s.rate)]:[]),...(general?[num(m.account.conversations),num(m.account.follows)]:[])];
   const styles=heatmap&&!isTotal?[heat(m.spend,maxSpend,'--heat-gasto'),heat(m.funnels[key].results,maxConv,'--heat-conv')]:[];
   return h('tr',null,h(isTotal?'td':'th',{scope:isTotal?undefined:'row',class:'dim'},label),...cells.map((v,i)=>h('td',{class:'num',style:styles[i]},v)));};
  return h('div',{class:'tbl-wrap'+(maxHeight?' '+maxHeight:'')},h('table',{class:'dt yuri-dt','aria-label':first==='Data'?'Tabela diária':'Desempenho por '+first},h('thead',null,h('tr',null,...headers.map((x,i)=>h('th',{scope:'col',class:i?'num':'dim'},x)))),h('tbody',null,...items.map(x=>x.covered===false?h('tr',{class:'row-uncovered'},h('th',{scope:'row',class:'dim'},x.label),h('td',{colspan:headers.length-1},'Sem coleta neste dia')):make(x.label,x.metrics))),h('tfoot',null,make('Total do recorte',total,true))));
@@ -62,15 +63,18 @@ function hierarchy(data,level=0){
  detail.addEventListener('toggle',()=>{if(!detail.open||detail.dataset.built)return;detail.dataset.built='1';const body=h('div',{class:'tree-body'});detail.append(body);body.append(h('p',{class:'tree-id'},`ID ${key}`));body.append(table([{label:items[0][name],metrics:detailedMetrics(items,detailOptions())}],detailedMetrics(items,detailOptions()),['Campanha','Conjunto','Anúncio'][level]));if(level<2)body.append(...hierarchy(items,level+1));else body.append(table(detailDays(items),detailedMetrics(items,detailOptions()),'Data',{heatmap:true,maxHeight:'tbl-daily'}));});return detail;});
 }
 function render(){
- Object.assign(state,reconcileFilters(rows,state));topbar();filters();$('account').textContent=config.account_name;const tabs=clear($('tabs'));
+ Object.assign(state,reconcileFilters(rows,state));
+ if(!['auto','traffic'].includes(state.chart)&&!selectedRows().some(r=>r.funnel===state.chart))state.chart='auto';
+ hash();topbar();filters();$('account').textContent=config.account_name;const tabs=clear($('tabs'));
  for(const [id,f] of Object.entries(VIEWS)){tabs.append(navItem(id,f.label,id===state.view,{onClick:()=>{state.view=id;state.region='';state.funnel='';state.chart='auto';state.campaign='';state.adset='';state.ad='';document.body.classList.remove('nav-open');change();}}));}
- tabs.append(navItem('google','Google Ads',false,{href:'./google.html#'+new URLSearchParams({preset:state.preset,since:state.since,until:state.until})}));
+ tabs.append(navItem('google','Google Ads',false,{href:'./google.html#'+new URLSearchParams({preset:state.preset,since:state.since,until:state.until,tax:state.tax})}));
  const notes=[];if(snapshot.kind==='pending')notes.push('Aguardando a primeira coleta pela API da Meta com o token do usuário de sistema.');
  if(snapshot.kind==='production'&&(state.since<snapshot.coverage.since||state.until>snapshot.coverage.until))notes.push(`Cobertura disponível: ${formatDateBR(snapshot.coverage.since)} a ${formatDateBR(snapshot.coverage.until)}. Dias fora da cobertura não são tratados como zero.`);
  if(snapshot.generated_at&&(Date.now()-new Date(snapshot.generated_at))/60000>30)notes.push('Dados desatualizados: exibindo a última coleta íntegra.');
  if(snapshot.kind==="production"&&state.until>=dateInTimeZone(new Date(),config.timezone))notes.push('Hoje é parcial; os resultados podem mudar.');
  const noFollowers=snapshot.kind==='production'&&state.view==='seguidores'&&!rows.some(c=>c.funnel==='seguidores');
  if(state.view!=='whatsapp'&&snapshot.metrics_available?.follows===false)notes.push('Seguidores atribuídos indisponíveis na Meta. Visitas ao perfil e cliques são medidos separadamente.');
+ if(snapshot.kind==='production'&&state.since>=snapshot.coverage.since&&state.until<=snapshot.coverage.until&&!selectedRows().some(r=>r.impressions||r.spend_cents||r.conversations||r.follows||r.link_clicks))notes.push('Coleta concluída. A Meta não registrou atividade neste recorte.');
  if(selectedRows().some(r=>r.funnel==='pendente'))notes.push('Campanhas sem destino confirmado entram apenas no total geral.');
  if(noFollowers)notes.push('Ainda não há campanha de seguidores. Esta visualização está preparada; os resultados aparecerão quando uma campanha desse objetivo for configurada.');
  notices($('banner'),notes);
@@ -83,17 +87,22 @@ function render(){
  funnel.append(step('Gasto total',dash(brl(m.spend)),'hl-gasto',[['Impressões',dash(num(detailTotal.impressions))],['CPM',dash(brl(detailTotal.cpm))]]));
  for(const v of ['whatsapp','seguidores']){
   const selected=data.filter(r=>r.funnel===v);
-  if(!selected.length&&state.view!==v)continue;
+  if(state.view!==v&&state.view!=='geral')continue;
   const t=metrics(selected,opts(v));
-  funnel.append(step(FUNNELS[v].resultLabel,dash(num(t.results)),'hl-conv'),step(FUNNELS[v].costLabel,dash(brl(t.cost))));
+  const general=state.view==='geral',isW=v==='whatsapp';
+  const total=detailTotal.account[FUNNELS[v].result];
+  const title=general?(isW?'Conversas · total Meta':'Seguidores · total Meta'):FUNNELS[v].resultLabel;
+  const secondary=general?[[isW?'Funil WhatsApp':'Funil Seguidores',dash(num(t.results))]]:[];
+  funnel.append(step(title,dash(num(general?total:t.results)),'hl-conv',secondary),
+   step(general?(isW?'Custo por conversa · WhatsApp':'Custo por seguidor · Seguidores'):FUNNELS[v].costLabel,dash(brl(t.cost))));
  }
  funnel.append(step('Cliques no link',dash(num(m.clicks)),'',[['CTR',dash(pctTxt(detailTotal.ctr))]]),step('CPC',dash(brl(m.cpc))));
  const cards=h('div',{class:'card funnel-card'},funnel);
- if(state.view==='geral')cards.append(h('p',{class:'note'},'Cada custo por resultado usa apenas o gasto do respectivo funil da Meta.'));
+ if(state.view==='geral')cards.append(h('p',{class:'note'},'Os totais incluem todas as campanhas filtradas. Custos, gráfico e primeiras colunas da tabela usam o funil indicado. As últimas colunas mostram os totais dos dois resultados.'));
  cards.append(h('p',{class:'note'},state.tax?`Imposto incluído · ${config.tax.label}`:'Imposto desativado · gasto bruto da Meta',h('br'),`Fuso dos dias: ${config.timezone}`));
  const chosen=chartMetric(data,state.chart),chartRows=chosen==='traffic'?data:data.filter(r=>r.funnel===chosen),chartOpts=chosen==='traffic'?opts('geral'):opts(chosen);
  const chartLabel=chosen==='traffic'?'Cliques no link':FUNNELS[chosen].resultLabel;
- const chartChoice=h('select',{class:'select','aria-label':'Métrica do gráfico',onChange:e=>{state.chart=e.target.value;change();}},...['auto',...(state.view==='geral'?['whatsapp','seguidores']:[state.view]),'traffic'].map(key=>h('option',{value:key,selected:state.chart===key},key==='auto'?'Resultado principal':key==='traffic'?'Cliques no link':FUNNELS[key].label)));
+ const chartChoice=h('select',{class:'select','aria-label':'Métrica do gráfico',onChange:e=>{state.chart=e.target.value;change();}},...['auto',...(state.view==='geral'?['whatsapp','seguidores'].filter(v=>data.some(r=>r.funnel===v)):[state.view]),'traffic'].map(key=>h('option',{value:key,selected:state.chart===key},key==='auto'?'Resultado principal':key==='traffic'?'Cliques no link':FUNNELS[key].label)));
  const chart=h('div',{class:'chart-host'});
  const panel=h('div',{class:'panel'},h('div',{class:'panel-chart'},h('div',{class:'panel-head'},h('div',null,h('h3',null,'Evolução diária'),h('p',{class:'hint'},chosen==='traffic'?'Cliques (barra) · Gasto total (linha vermelha) · CPC (linha)':chartLabel+' (barra) · Gasto do funil (linha vermelha) · Custo por resultado (linha)')),h('label',{class:'chart-control'},h('span',null,'Gráfico'),chartChoice)),chart));
  const points=daily(chartRows,state,snapshot,chartOpts);
@@ -111,7 +120,7 @@ function render(){
  main.append(pageFoot('Agenda de produção a cada 10 min pelo GitHub Actions. Somente leitura da Meta Ads. Agência Scale.'));
 }
 function exportCsv(){const header=['Data','Campanha','ID campanha','Conjunto','ID conjunto','Anúncio','ID anúncio','Funil','Gasto bruto','Gasto exibido','Conversas','Leads','Seguidores','Cliques no link','Impressões','Visitas à página'];const body=selectedRows().map(r=>[r.date,r.campaign_name,r.campaign_id,r.adset_name,r.adset_id,r.ad_name,r.ad_id,r.funnel,r.spend_cents/100,r.spend_cents/100*(state.tax?config.tax.factor:1),r.conversations,r.leads,r.follows,r.link_clicks,r.impressions,r.landing_page_views]);const blob=new Blob(['\uFEFF'+[header,...body].map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=h('a',{href:url,download:`yuri-moresco-${state.since}-${state.until}.csv`});a.click();URL.revokeObjectURL(url);}
-function readHash(){Object.assign(state,{view:'geral',preset:'this_month',since:'',until:'',region:'',funnel:'',campaign:'',adset:'',ad:'',chart:'auto'});const q=new URLSearchParams(location.hash.slice(1));for(const key of ['view','preset','since','until','region','funnel','campaign','adset','ad','chart'])if(q.has(key))state[key]=q.get(key);if(!VIEWS[state.view])state.view='geral';state.region='';if(state.view!=='geral')state.funnel='';if(!['today','yesterday','rolling_7','this_month','previous_month','all','custom'].includes(state.preset))state.preset='this_month';if(state.preset==='custom'&&(!isIsoDate(state.since)||!isIsoDate(state.until)||state.since>state.until))state.preset='this_month';state.tax=q.has('tax')?q.get('tax')==='true':config.tax.enabled_by_default;setPeriod();}
+function readHash(){Object.assign(state,{view:'geral',preset:'this_month',since:'',until:'',region:'',funnel:'',campaign:'',adset:'',ad:'',chart:'auto'});const q=new URLSearchParams(location.hash.slice(1));for(const key of ['view','preset','since','until','region','funnel','campaign','adset','ad','chart'])if(q.has(key))state[key]=q.get(key);if(!Object.hasOwn(VIEWS,state.view))state.view='geral';state.region='';if(state.view!=='geral')state.funnel='';if(!['today','yesterday','rolling_7','this_month','previous_month','all','custom'].includes(state.preset))state.preset='this_month';if(state.preset==='custom'&&(!isIsoDate(state.since)||!isIsoDate(state.until)||state.since>state.until))state.preset='this_month';state.tax=q.has('tax')?q.get('tax')==='true':config.tax.enabled_by_default;setPeriod();}
 async function load(reload=false){try{if(reload&&await checkVersion())return;const json=async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Não foi possível carregar os dados');return r.json();};const [c,s]=await Promise.all([json('./data/config.json'),json('./data/snapshot.json')]);if((s.kind!=='pending'&&s.source!=='meta-marketing-api')||s.account_id!==c.account_id||!Array.isArray(s.rows))throw Error('Dados de outra conta ou formato inválido');config=c;snapshot=s;rows=s.rows.map(r=>classify(r,c));if(!reload)readHash();if(!['auto','whatsapp','seguidores','traffic'].includes(state.chart))state.chart='auto';if(reload&&state.preset!=='custom')setPeriod();render();}catch(e){if(snapshot){$('banner').textContent='Falha ao atualizar. A última coleta íntegra foi preservada.';}else clear($('main')).append(h('h1',null,'Dados indisponíveis'),h('p',null,e.message),button('Tentar novamente',()=>load()));}}
 // Link compartilhado, voltar/avançar do navegador: relê período e filtros do endereço.
 window.addEventListener('hashchange',()=>{if(!config)return;readHash();if(!['auto','whatsapp','seguidores','traffic'].includes(state.chart))state.chart='auto';change();});
