@@ -5,7 +5,7 @@ import {VIEWS,csvCell} from './shared/model.js';
 import {googleMetrics,googleFilter,googleGroups,validateGoogleSnapshot,googleKeywordRows} from './shared/google-model.js';
 import {presetRange,dateInTimeZone,formatDateBR,formatDateTimeBR,weekdayBR,isIsoDate,eachDay} from './shared/dates.js';
 import {renderComboChart} from './charts.js';
-import {navItem,btn,periodPicker,updatedLabel,step,secTitle,notices,heat,pageFoot} from './ui.js';
+import {navItem,mobileFilters,btn,periodPicker,updatedLabel,step,secTitle,notices,heat,pageFoot} from './ui.js';
 const $=id=>document.getElementById(id),money=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n),number=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(n);
 let snapshot,config;
 const state={preset:'this_month',since:'',until:'',campaign:'',adgroup:'',keyword:'',keywordMode:'period'};
@@ -41,6 +41,7 @@ function render(){
  filters.append(select('Campanha',[['','Todas'],...campaigns],state.campaign,v=>{state.campaign=v;state.adgroup='';state.keyword='';update();}));
  const groups=[...new Map(periodGroups.filter(r=>!state.campaign||r.campaign_id===state.campaign).map(r=>[r.ad_group_id,r.ad_group_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
  filters.append(select('Grupo',[['','Todos'],...groups],state.adgroup,v=>{state.adgroup=v;state.keyword='';update();}),btn('↓ Exportar CSV',exportCsv));
+ mobileFilters('google');
  const messages=[];if(pending)messages.push('Google Ads: integração em configuração. Nenhum número estimado é exibido.');
  if(!pending&&(state.since<snapshot.coverage.since||state.until>snapshot.coverage.until))messages.push(`Cobertura Google: ${formatDateBR(snapshot.coverage.since)} a ${formatDateBR(snapshot.coverage.until)}. Dias fora da cobertura não são tratados como zero.`);
  if(snapshot.generated_at&&Date.now()-new Date(snapshot.generated_at)>30*60000)messages.push('Coleta Google desatualizada; exibindo a última versão íntegra.');

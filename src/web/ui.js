@@ -98,3 +98,38 @@ export function pageFoot(text){return h('p',{class:'page-foot'},text);}
 
 // Fecha o menu lateral (celular) ao tocar fora dele.
 document.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.classList.contains('scrim'))document.body.classList.remove('nav-open');});
+
+// Mantém os filtros abertos nas seleções encadeadas da mesma aba.
+let expandedView=null;
+export function mobileFilters(view){
+ const bar=document.getElementById('topbar');
+ const panel=document.getElementById('filters');
+ const count=[...panel.querySelectorAll('select')].filter(select=>select.value).length;
+ if(expandedView!==view)expandedView=null;
+ const toggle=btn('',()=>{
+  expandedView=expandedView?null:view;
+  sync();
+  if(expandedView)window.scrollTo(0,0);
+ },'filter-toggle');
+ toggle.setAttribute('aria-controls',panel.id);
+ toggle.classList.toggle('has-selection',count>0);
+ function sync(){
+  const open=expandedView===view;
+  bar.classList.toggle('filters-open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=(open?'Fechar':'Filtros')+(count?' ('+count+')':'')+(open?' ▴':' ▾');
+ }
+ bar.querySelector('.ptitle').after(toggle);
+ sync();
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(document.body.classList.contains('nav-open')){
+  document.body.classList.remove('nav-open');
+  document.querySelector('.ham')?.focus();
+ }else if(!document.querySelector('.period-pop:not([hidden])')){
+  const toggle=document.querySelector('.filters-open .filter-toggle');
+  if(toggle?.offsetWidth){toggle.click();toggle.focus();}
+ }
+});

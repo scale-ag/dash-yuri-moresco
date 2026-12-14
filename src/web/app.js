@@ -3,7 +3,7 @@ import {h,clear} from './dom.js';
 import {checkVersion} from './version.js';
 import {reconcileFilters,detailedMetrics,chartMetric} from './shared/review-model.js';
 import {renderComboChart} from './charts.js';
-import {navItem,btn,periodPicker,taxToggle,updatedLabel,step,secTitle,notices,heat,pageFoot} from './ui.js';
+import {navItem,mobileFilters,btn,periodPicker,taxToggle,updatedLabel,step,secTitle,notices,heat,pageFoot} from './ui.js';
 import {dateInTimeZone,presetRange,formatDateBR,weekdayBR,isIsoDate} from './shared/dates.js';
 import {FUNNELS,VIEWS,classify,filterRows,metrics,daily,reportingOptions,reportingMetrics,reportingDaily,csvCell} from './shared/model.js';
 const $=id=>document.getElementById(id), brl=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n), num=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(n);
@@ -66,8 +66,8 @@ function hierarchy(data,level=0){
 function render(){
  Object.assign(state,reconcileFilters(rows,state));
  if(!['auto','traffic'].includes(state.chart)&&!selectedRows().some(r=>r.funnel===state.chart))state.chart='auto';
- hash();topbar();filters();$('account').textContent=config.account_name;const tabs=clear($('tabs'));
- for(const [id,f] of Object.entries(VIEWS)){tabs.append(navItem(id,f.label,id===state.view,{onClick:()=>{state.view=id;state.region='';state.funnel='';state.chart='auto';state.campaign='';state.adset='';state.ad='';document.body.classList.remove('nav-open');change();}}));}
+ hash();topbar();filters();mobileFilters(state.view);$('account').textContent=config.account_name;const tabs=clear($('tabs'));
+ for(const [id,f] of Object.entries(VIEWS)){tabs.append(navItem(id,f.label,id===state.view,{onClick:()=>{state.view=id;state.region='';state.funnel='';state.chart='auto';state.campaign='';state.adset='';state.ad='';document.body.classList.remove('nav-open');change();window.scrollTo(0,0);}}));}
  tabs.append(navItem('google','Google Ads',false,{href:crossLink(state,'google')}));
  const notes=[];if(snapshot.kind==='pending')notes.push('Aguardando a primeira coleta pela API da Meta com o token do usuário de sistema.');
  if(snapshot.kind==='production'&&(state.since<snapshot.coverage.since||state.until>snapshot.coverage.until))notes.push(`Cobertura disponível: ${formatDateBR(snapshot.coverage.since)} a ${formatDateBR(snapshot.coverage.until)}. Dias fora da cobertura não são tratados como zero.`);
