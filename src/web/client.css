@@ -1,0 +1,150 @@
+/* Ajustes de layout no padrão visual Scale / Clínica PRC.
+   Cores sempre via variáveis de styles.css (tema claro e escuro). */
+
+/* ---------- Sidebar ---------- */
+.nav button.nav-item{width:100%;background:transparent;border:0;border-left:3px solid transparent;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.nav .nav-item.active{border-left-color:#5b7bf0}
+.nav .nav-item .ic{font-size:13px}
+
+/* ---------- Topbar ---------- */
+.ham{font:inherit}
+.topbar .updated{font-size:11.5px}
+.topbar .updated strong{white-space:nowrap}
+.period-picker{position:relative}
+.period-btn .period-ic{font-size:14px;line-height:1}
+.period-btn .period-label{font-variant-numeric:tabular-nums}
+.period-btn .period-caret{color:var(--muted);font-size:10px}
+.period-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:640px;max-width:94vw;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-pop,0 12px 40px rgba(0,0,0,.28));display:flex;flex-direction:column;overflow:hidden}
+.period-pop[hidden]{display:none}
+.pp-body{display:flex}
+.pp-presets{display:flex;flex-direction:column;gap:3px;padding:12px 10px;border-right:1px solid var(--border);min-width:150px;background:var(--bg)}
+.pp-preset{text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.pp-preset:hover{background:var(--accent-light);border-color:var(--border)}
+.pp-preset.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+.pp-cals{display:flex;gap:14px;min-width:0}
+.pp-cal{flex:1 1 0;min-width:0}
+.pp-cal-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.pp-cal-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
+.pp-cal-month{font-size:12.5px;font-weight:600}
+.pp-nav{width:24px;height:24px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pp-nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pp-nav:disabled{opacity:.35;cursor:default}
+.pp-dow,.pp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.pp-dow span{text-align:center;font-size:10px;color:var(--muted);padding:2px 0}
+.pp-day{aspect-ratio:1/1;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:50%;cursor:pointer;font:inherit;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-variant-numeric:tabular-nums}
+.pp-day:hover:not(:disabled):not(.empty){border-color:var(--accent)}
+.pp-day.empty{cursor:default}
+.pp-day:disabled{opacity:.28;cursor:not-allowed}
+.pp-day.in{background:var(--accent-light);border-radius:0}
+.pp-day.sel{background:var(--accent);color:#fff;font-weight:700}
+.pp-hint{font-size:11.5px;color:var(--muted);margin:0}
+.pp-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--border);background:var(--bg)}
+.pp-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pp-actions{display:flex;gap:8px}
+
+/* ---------- Avisos ---------- */
+#banner:empty{display:none}
+#banner .notice{margin:12px 24px 0}
+#banner .notice + .notice{margin-top:8px}
+
+/* ---------- Funil de indicadores + evolução diária ---------- */
+.funnel-card{align-self:start}
+.funnel-card .note{line-height:1.55}
+.step .secs{gap:14px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chart-control{display:inline-flex;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.chart-control .select{text-transform:none;letter-spacing:0;font-weight:400;min-height:30px;padding:4px 8px}
+.chart-host{min-height:240px}
+.panel > .note{padding:10px 15px 12px;line-height:1.55}
+.loading-state{min-height:220px;display:grid;place-items:center;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+
+/* ---------- Tabelas ---------- */
+.tbl-daily{max-height:300px}
+.tbl-normal{max-height:260px}
+.tbl-double{max-height:420px}
+table.dt.yuri-dt{width:max-content;min-width:100%}
+table.dt.yuri-dt th,table.dt.yuri-dt td{white-space:nowrap;vertical-align:middle}
+table.dt.yuri-dt th.num,table.dt.yuri-dt td.num{text-align:right}
+table.dt.yuri-dt .dim{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);max-width:320px;min-width:150px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--border)}
+table.dt.yuri-dt tbody th.dim{font-weight:500}
+table.dt.yuri-dt thead th.dim{z-index:3;background:var(--thead)}
+table.dt.yuri-dt tfoot .dim{z-index:3;background:var(--tfoot)}
+table.dt.yuri-dt tbody tr:nth-child(even) .dim{background:color-mix(in srgb,var(--surface) 97%,var(--ink))}
+table.dt.yuri-dt tbody tr:hover .dim{background:var(--accent-light)}
+table.dt.yuri-dt .row-uncovered td{text-align:left;font-style:italic}
+.table-chart-pair{--dim-width:300px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:0}
+.table-chart-pair + .table-chart-pair{margin-top:16px}
+.table-chart-pair .thead-title{padding:12px 15px 0;font-weight:600;font-size:14px}
+.table-chart-pair .tbl-wrap{margin-top:8px}
+.pair-hint{font-size:12px;color:var(--muted);margin:2px 15px 0;line-height:1.5}
+/* As tabelas do Yuri usam a coluna fixa própria (.dim), não as larguras da PRC. */
+.table-chart-pair table.dt.yuri-dt tr > :first-child{width:auto;min-width:150px;max-width:320px}
+@media(min-width:1000px){.table-chart-pair table.dt.yuri-dt td:nth-child(2),.table-chart-pair table.dt.yuri-dt th:nth-child(2){left:auto}.table-chart-pair table.dt.yuri-dt tbody td:nth-child(2){background:transparent}}
+
+/* ---------- Hierarquia Campanha → Conjunto → Anúncio ---------- */
+.yuri-hierarchy{display:flex;flex-direction:column;gap:8px}
+.tree-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;min-width:0}
+.tree-item.level-1{border-left-color:var(--chart-seg,#1baf7a)}
+.tree-item.level-2{border-left-color:var(--chart-cps,#e8a400)}
+.tree-item > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:11px 15px}
+.tree-item > summary::-webkit-details-marker{display:none}
+.tree-item > summary:hover{background:var(--accent-light);border-radius:11px}
+.tree-head{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 320px}
+.tree-head::before{content:'▸';color:var(--muted);font-size:12px;transition:transform .15s;flex:none}
+.tree-item[open] > summary .tree-head::before{transform:rotate(90deg)}
+.tree-level,.tree-funnel{flex:none;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.tree-funnel{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tree-name{font-weight:600;font-size:13px;overflow-wrap:anywhere;min-width:0}
+.tree-chips{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end}
+.tree-chip{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.tree-chip small{font-size:10px;color:var(--muted)}
+.tree-chip b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tree-chip.spend b{color:var(--bad)}
+.tree-chip.result b{color:var(--accent)}
+.tree-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.tree-body > .tbl-wrap{border:1px solid var(--border);border-radius:10px}
+.tree-id{font-size:11px;color:var(--muted);margin:0}
+.method{margin-top:20px}
+.method > summary{cursor:pointer;font-weight:600;font-size:13px}
+.empty-panel p{margin:0}
+
+/* ---------- Google ---------- */
+.google-section{margin-top:0}
+.google-keyword-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 15px 0}
+.google-keyword-filters .field{display:inline-flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.google-keyword-filters .field .select{text-transform:none;letter-spacing:0;font-weight:400}
+.kw-search{display:flex;gap:6px;flex:1 1 260px;max-width:420px}
+.kw-search input{flex:1 1 auto;cursor:text}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-top:16px}
+.duo .table-chart-pair{margin:0;padding-bottom:6px}
+.clean-list{list-style:none;margin:8px 0 0;padding:0}
+.clean-list li{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:8px 15px;border-top:1px solid var(--border);font-size:12.5px}
+.li-main{font-weight:500;overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
+.li-sub{font-size:11px;color:var(--muted);flex-basis:100%}
+.li-val{font-variant-numeric:tabular-nums}
+.pill{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.pill-ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.pill-bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+
+/* ---------- Responsivo ---------- */
+@media(max-width:1100px){.duo{grid-template-columns:1fr}}
+@media(max-width:900px){
+ #banner .notice{margin:12px 14px 0}
+ .topbar{gap:8px}
+ .period-picker{flex:1 1 100%}
+ .period-btn{width:100%;justify-content:space-between}
+ .period-pop{width:100%;max-width:none}
+ .tree-chips{justify-content:flex-start}
+ .tree-chip{align-items:flex-start}
+}
+@media(max-width:560px){
+ .pp-body{flex-direction:column}
+ .pp-presets{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--border);min-width:0}
+ .pp-cals{flex-direction:column;gap:8px}
+ .pp-day{aspect-ratio:auto;height:28px;border-radius:8px}
+ .pp-day.sel{border-radius:8px}
+ .pp-main{padding:10px 12px}
+ .table-chart-pair table.dt.yuri-dt tr > :first-child,table.dt.yuri-dt .dim{max-width:150px;min-width:110px;white-space:normal}
+ .kw-search{max-width:none}
+}
