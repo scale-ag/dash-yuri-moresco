@@ -23,3 +23,7 @@ A única origem permitida para Meta é a Marketing API com o token do usuário d
 Com META_ACCESS_TOKEN disponível no ambiente protegido e a coleta já executada, rode node scripts/verify-meta.mjs. O relatório mostra por mês as diferenças entre a conta e a soma dos anúncios em dias fechados, na ordem gasto em centavos, impressões, cliques no link, seguidores e conversas. Os totais da conta consideram todos os destinos. A visão geral mostra os totais de todas as campanhas selecionadas, com a contribuição do funil ao lado. Cada custo por resultado, assim como cada aba dedicada, usa o funil correspondente.
 
 Na revisão de 13/12/2026, o período de 01/09 a 12/12 ficou sem divergências nas cinco métricas. Entre 07 e 12/12, as duas campanhas de WhatsApp tiveram 156 conversas por R$ 774,23 brutos, a de seguidores teve 243 seguidores por R$ 120,46 e o Google registrou 72 cliques e 2 conversões por R$ 324,78. Valores históricos de conferência, sujeitos à atribuição.
+
+## Link curto
+
+Para compartilhar, use https://scale-ag.github.io/dryuri/ . O atalho em scale-ag/dryuri usa os módulos, estilos e dados publicados neste projeto. Se alterar a estrutura do HTML, mantenha os dois arquivos HTML do atalho compatíveis. A configuração de coleta e os segredos ficam somente no projeto principal. O módulo shared/address.js mantém os links anteriores e omite valores padrão da URL.

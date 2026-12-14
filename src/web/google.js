@@ -1,3 +1,4 @@
+import {readAddress,syncLink,crossLink} from './shared/address.js';
 import {h,clear} from './dom.js';
 import {checkVersion} from './version.js';
 import {VIEWS,csvCell} from './shared/model.js';
@@ -13,7 +14,7 @@ const panel=(title,...children)=>h('section',{class:'table-chart-pair google-sec
 const hint=text=>h('p',{class:'pair-hint'},text);
 function range(){Object.assign(state,presetRange(state.preset,dateInTimeZone(new Date(),config.timezone),{...state,dataStart:snapshot.coverage?.since||config.data_start}));}
 function update(){render();}
-function syncAddress(){history.replaceState(null,'','#'+new URLSearchParams(Object.entries(state).filter(([k])=>['preset','since','until','campaign','adgroup','keyword','keywordMode','tax'].includes(k))));}
+function syncAddress(){syncLink(state);}
 function select(label,values,value,fn){return h('label',{class:'field'},h('span',null,label),h('select',{class:'select','aria-label':label,onChange:e=>fn(e.target.value)},...values.map(([v,l])=>h('option',{value:v,selected:v===value},l))));}
 function dataTable(label,rows,total,{heatmap=false,maxHeight='tbl-normal'}={}){
  const headers=[label,'Gasto','Cliques','CPC','Conversões','CPA','Impressões','CTR','Taxa de conversão'];
@@ -29,7 +30,7 @@ function render(){
  if(state.campaign&&!periodCampaigns.some(r=>r.campaign_id===state.campaign)){state.campaign='';state.adgroup='';}
  if(state.adgroup&&!periodGroups.some(r=>r.ad_group_id===state.adgroup&&(!state.campaign||r.campaign_id===state.campaign)))state.adgroup='';
  syncAddress();
- const nav=clear($('tabs'));for(const [key,view] of Object.entries(VIEWS))nav.append(navItem(key,view.label,false,{href:'./#'+new URLSearchParams({view:key,preset:state.preset,since:state.since,until:state.until,tax:state.tax})}));nav.append(navItem('google','Google Ads',true,{href:'./google.html'+location.hash}));
+ const nav=clear($('tabs'));for(const [key,view] of Object.entries(VIEWS))nav.append(navItem(key,view.label,false,{href:crossLink(state,key)}));nav.append(navItem('google','Google Ads',true,{href:'./google.html'+location.hash}));
  $('account').textContent=config.account_name+' · '+config.customer_id.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
  const bar=clear($('topbar'));
  bar.append(h('button',{type:'button',class:'ham','aria-label':'Abrir menu',onClick:()=>document.body.classList.toggle('nav-open')},'☰'),h('h1',{class:'ptitle'},'Google Ads'),h('span',{class:'sep'}));
@@ -88,8 +89,8 @@ function render(){
  main.append(foot());
 }
 function exportCsv(){const rows=googleFilter(state.adgroup?snapshot.adgroups:snapshot.campaigns,state);const data=[['Data','ID campanha','Campanha','ID grupo','Grupo','Gasto','Cliques','Conversões','CPA','CPC','Impressões'],...rows.map(r=>{const m=googleMetrics([r]);return[r.date,r.campaign_id,r.campaign_name,r.ad_group_id,r.ad_group_name,m.spend,m.clicks,m.conversions,m.cpa,m.cpc,m.impressions];})];const url=URL.createObjectURL(new Blob(['\uFEFF'+data.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));h('a',{href:url,download:`yuri-google-${state.since}-${state.until}.csv`}).click();URL.revokeObjectURL(url);}
-function readHash(){Object.assign(state,{preset:'this_month',since:'',until:'',campaign:'',adgroup:'',keyword:'',keywordMode:'period'});const q=new URLSearchParams(location.hash.slice(1));for(const key of ['preset','since','until','campaign','adgroup','keyword','keywordMode'])if(q.has(key))state[key]=q.get(key);state.tax=q.get('tax')!=='false';if(!['period','active','all'].includes(state.keywordMode))state.keywordMode='period';if(!['today','yesterday','rolling_7','this_month','previous_month','all','custom'].includes(state.preset))state.preset='this_month';if(state.preset==='custom'&&(!isIsoDate(state.since)||!isIsoDate(state.until)||state.since>state.until))state.preset='this_month';range();}
-async function load(refresh=false){try{if(refresh&&await checkVersion())return;const json=async p=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Dados Google indisponíveis');return r.json();};const [c,s]=await Promise.all([json('./data/google-config.json'),json('./data/google.json')]);validateGoogleSnapshot(s,c);config=c;snapshot=s;if(!refresh)readHash();if(refresh&&state.preset!=='custom')range();render();}catch(e){$('banner').textContent=snapshot?'Não foi possível atualizar o Google. A última visualização foi preservada.':e.message;}}
+function readHash(){Object.assign(state,{preset:'this_month',since:'',until:'',campaign:'',adgroup:'',keyword:'',keywordMode:'period'});const q=readAddress(location.hash);for(const key of ['preset','since','until','campaign','adgroup','keyword','keywordMode'])if(q.has(key))state[key]=q.get(key);state.tax=q.get('tax')!=='false';if(!['period','active','all'].includes(state.keywordMode))state.keywordMode='period';if(!['today','yesterday','rolling_7','this_month','previous_month','all','custom'].includes(state.preset))state.preset='this_month';if(state.preset==='custom'&&(!isIsoDate(state.since)||!isIsoDate(state.until)||state.since>state.until))state.preset='this_month';range();}
+async function load(refresh=false){try{if(refresh&&await checkVersion())return;const json=async p=>{const r=await fetch(new URL(p,import.meta.url),{cache:'no-store'});if(!r.ok)throw Error('Dados Google indisponíveis');return r.json();};const [c,s]=await Promise.all([json('./data/google-config.json'),json('./data/google.json')]);validateGoogleSnapshot(s,c);config=c;snapshot=s;if(!refresh)readHash();if(refresh&&state.preset!=='custom')range();render();}catch(e){$('banner').textContent=snapshot?'Não foi possível atualizar o Google. A última visualização foi preservada.':e.message;}}
 // Link compartilhado, voltar/avançar do navegador: relê período e filtros do endereço.
 window.addEventListener('hashchange',()=>{if(!config)return;readHash();render();});
 load();setInterval(()=>load(true),600000);
